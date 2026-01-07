@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WWH Framework - Prompt Optimization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Navigation Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: #111111;
+            border-right: 1px solid #222;
+            padding: 40px 20px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .chapter-list {
+            list-style: none;
+            flex: 1;
+        }
+
+        .chapter-item {
+            padding: 14px 16px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            color: #888;
+            border-left: 3px solid transparent;
+        }
+
+        .chapter-item:hover {
+            background: #1a1a1a;
+            color: #ccc;
+        }
+
+        .chapter-item.active {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.15), transparent);
+            color: #f59e0b;
+            border-left-color: #f59e0b;
+        }
+
+        /* Slide Counter */
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 40px;
+            font-size: 16px;
+            color: #555;
+            font-variant-numeric: tabular-nums;
+            z-index: 100;
+        }
+
+        .slide-counter .current {
+            color: #f59e0b;
+            font-weight: 600;
+        }
+
+        /* Main Content Area */
+        .slides-container {
+            margin-left: 280px;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 80px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 72px;
+            font-weight: 700;
+            letter-spacing: -2px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 48px;
+            font-weight: 600;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+        }
+
+        h3 {
+            font-size: 32px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            font-size: 24px;
+            color: #888;
+            font-weight: 400;
+        }
+
+        /* Accent Colors */
+        .accent { color: #f59e0b; }
+        .accent-what { color: #3b82f6; }
+        .accent-why { color: #10b981; }
+        .accent-how { color: #f59e0b; }
+
+        /* WWH Framework Diagram */
+        .wwh-diagram {
+            display: flex;
+            gap: 60px;
+            margin-top: 60px;
+        }
+
+        .wwh-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .wwh-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .wwh-circle.what {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.05));
+            border: 2px solid #3b82f6;
+            color: #3b82f6;
+        }
+
+        .wwh-circle.why {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.05));
+            border: 2px solid #10b981;
+            color: #10b981;
+        }
+
+        .wwh-circle.how {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.05));
+            border: 2px solid #f59e0b;
+            color: #f59e0b;
+        }
+
+        .wwh-label {
+            font-size: 18px;
+            color: #888;
+            max-width: 200px;
+            line-height: 1.5;
+        }
+
+        .wwh-connector {
+            display: flex;
+            align-items: center;
+            color: #333;
+            font-size: 32px;
+            margin-top: -60px;
+        }
+
+        /* Prompt Slides */
+        .prompt-slide {
+            width: 100%;
+            max-width: 1200px;
+            align-items: flex-start;
+        }
+
+        .prompt-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .prompt-badge {
+            padding: 8px 20px;
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .prompt-badge.bad {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .prompt-badge.good {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .prompt-badge.optimized {
+            background: rgba(139, 92, 246, 0.15);
+            color: #8b5cf6;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .prompt-box {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 16px;
+            padding: 32px;
+            width: 100%;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 15px;
+            line-height: 1.7;
+            color: #ccc;
+            overflow-y: auto;
+            max-height: 70vh;
+        }
+
+        .prompt-box p {
+            margin-bottom: 16px;
+        }
+
+        .prompt-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* WWH Highlights in Good Base Prompt */
+        .highlight-what {
+            background: rgba(59, 130, 246, 0.15);
+            border-left: 3px solid #3b82f6;
+            padding: 12px 16px;
+            margin: 12px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .highlight-why {
+            background: rgba(16, 185, 129, 0.15);
+            border-left: 3px solid #10b981;
+            padding: 12px 16px;
+            margin: 12px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .highlight-how {
+            background: rgba(245, 158, 11, 0.15);
+            border-left: 3px solid #f59e0b;
+            padding: 12px 16px;
+            margin: 12px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .highlight-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .highlight-what .highlight-label { color: #3b82f6; }
+        .highlight-why .highlight-label { color: #10b981; }
+        .highlight-how .highlight-label { color: #f59e0b; }
+
+        /* Output Format Section */
+        .output-format {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #222;
+        }
+
+        .output-format-title {
+            color: #888;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .output-structure {
+            color: #666;
+            padding-left: 20px;
+        }
+
+        .output-structure li {
+            margin-bottom: 6px;
+        }
+
+        /* Optimized Prompt Styling */
+        .prompt-section-title {
+            color: #8b5cf6;
+            font-weight: 600;
+            margin-top: 16px;
+            margin-bottom: 8px;
+        }
+
+        .prompt-section-title:first-child {
+            margin-top: 0;
+        }
+
+        .code-block {
+            background: #0a0a0a;
+            border: 1px solid #1a1a1a;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+            font-size: 13px;
+            color: #888;
+            white-space: pre-wrap;
+        }
+
+        .guidelines-list {
+            padding-left: 20px;
+            margin: 8px 0;
+        }
+
+        .guidelines-list li {
+            margin-bottom: 6px;
+            color: #aaa;
+        }
+
+        /* Keyboard Hint */
+        .keyboard-hint {
+            position: fixed;
+            bottom: 30px;
+            right: 40px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            color: #444;
+            font-size: 13px;
+        }
+
+        .key {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1400px) {
+            .sidebar {
+                width: 240px;
+            }
+            .slides-container {
+                margin-left: 240px;
+            }
+            .prompt-box {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="sidebar-title">Chapters</div>
+        <ul class="chapter-list">
+            <li class="chapter-item active" data-chapter="0">WWH Framework</li>
+            <li class="chapter-item" data-chapter="1">Example: RFI Prompt</li>
+        </ul>
+    </nav>
+
+    <!-- Slide Counter -->
+    <div class="slide-counter">
+        <span class="current">1</span> / <span class="total">4</span>
+    </div>
+
+    <!-- Slides Container -->
+    <main class="slides-container">
+        
+        <!-- Slide 1: WWH Framework Overview -->
+        <section class="slide active" data-chapter="0">
+            <h1>The <span class="accent">WWH</span> Framework</h1>
+            <p class="subtitle">Three questions before you optimize</p>
+            
+            <div class="wwh-diagram">
+                <div class="wwh-item">
+                    <div class="wwh-circle what">W</div>
+                    <div class="wwh-label"><strong class="accent-what">What</strong> do you want the AI to do?</div>
+                </div>
+                <div class="wwh-connector">→</div>
+                <div class="wwh-item">
+                    <div class="wwh-circle why">W</div>
+                    <div class="wwh-label"><strong class="accent-why">Why</strong> do you want it to do that?</div>
+                </div>
+                <div class="wwh-connector">→</div>
+                <div class="wwh-item">
+                    <div class="wwh-circle how">H</div>
+                    <div class="wwh-label"><strong class="accent-how">How</strong> should it go about doing it?</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 2: Bad Prompt -->
+        <section class="slide prompt-slide" data-chapter="1">
+            <div class="prompt-header">
+                <span class="prompt-badge bad">Bad Prompt</span>
+                <h3>Missing context & structure</h3>
+            </div>
+            <div class="prompt-box">
+                <p>Act as a construction project engineer and write an RFI based on the information provided. Make it clear and concise and formatted like a normal RFI. Use the input details to generate the request.</p>
+            </div>
+        </section>
+
+        <!-- Slide 3: Good Base Prompt with WWH -->
+        <section class="slide prompt-slide" data-chapter="1">
+            <div class="prompt-header">
+                <span class="prompt-badge good">Good Base Prompt</span>
+                <h3>Using the WWH Framework</h3>
+            </div>
+            <div class="prompt-box">
+                <div class="highlight-what">
+                    <span class="highlight-label">What</span>
+                    Act as a construction project engineer and generate a Request for Information (RFI) from the user's input.
+                </div>
+                
+                <div class="highlight-why">
+                    <span class="highlight-label">Why</span>
+                    The goal is to clearly communicate questions or clarifications needed to resolve construction-related uncertainties so work can proceed without delays or rework.
+                </div>
+                
+                <div class="highlight-how">
+                    <span class="highlight-label">How</span>
+                    Use the provided input only. Write in a professional but simple tone. Keep the RFI concise, clearly stating the issue and the requested information. Format the output as a standard RFI with a short subject and brief description.
+                </div>
+
+                <div class="output-format">
+                    <div class="output-format-title">Output Format</div>
+                    <div class="highlight-how" style="margin-top: 8px;">
+                        <span class="highlight-label">How (continued)</span>
+                        Return the RFI using the following structure:
+                        <ul class="output-structure">
+                            <li>RFI Title</li>
+                            <li>Project / Reference (if provided)</li>
+                            <li>Description of Issue</li>
+                            <li>Specific Question or Requested Clarification</li>
+                            <li>Impact if Unresolved (schedule, cost, or coordination)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Optimized Prompt -->
+        <section class="slide prompt-slide" data-chapter="1">
+            <div class="prompt-header">
+                <span class="prompt-badge optimized">Optimized Prompt</span>
+                <h3>After Prompt Improver</h3>
+            </div>
+            <div class="prompt-box">
+                <p>Act as a construction project engineer to draft a Request for Information (RFI) using only the user's input.</p>
+                
+                <p class="prompt-section-title">Purpose:</p>
+                <p>Communicate construction-related questions or clarifications to prevent delays or rework.</p>
+                
+                <p class="prompt-section-title">Guidelines:</p>
+                <ul class="guidelines-list">
+                    <li>Use only provided input data; do not infer or invent details.</li>
+                    <li>Maintain a professional, direct tone.</li>
+                    <li>Keep the RFI brief and focused: state the issue clearly and specify the request.</li>
+                    <li>Use the standard RFI structure: subject line, brief descriptions.</li>
+                    <li>If input is missing for any field, leave it blank.</li>
+                </ul>
+                
+                <p class="prompt-section-title">## Markdown Output</p>
+                <p>Return the RFI as the following formatted markdown block:</p>
+                
+<div class="code-block"># RFI Title
+**Project Reference:** Project Reference
+**Description of Issue:**
+Description of Issue
+**Specific Question or Requested Clarification:**
+Specific Question or Requested Clarification
+**Impact if Unresolved:**
+Impact if Unresolved</div>
+                
+                <p style="color: #888; margin-bottom: 16px;">Replace each placeholder text above (e.g., 'RFI Title', 'Project Reference', etc.) with the corresponding user input or leave it blank as needed.</p>
+
+                <p class="prompt-section-title">Example:</p>
+                
+<div class="code-block"># Clarification on Wall Type Details
+**Project Reference:** Building A – Level 2 Renovation
+**Description of Issue:**
+Drawings do not specify fire rating or material for wall type W2.
+**Specific Question or Requested Clarification:**
+Please confirm the required fire rating and material specification for wall type W2.
+**Impact if Unresolved:**
+Delays in framing activities may occur if wall type is not clarified.</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Keyboard Hint -->
+    <div class="keyboard-hint">
+        <span class="key">←</span>
+        <span class="key">→</span>
+        <span>to navigate</span>
+    </div>
+
+    <script>
+        // Slide Navigation
+        const slides = document.querySelectorAll('.slide');
+        const chapterItems = document.querySelectorAll('.chapter-item');
+        const currentCounter = document.querySelector('.slide-counter .current');
+        const totalCounter = document.querySelector('.slide-counter .total');
+        let currentSlide = 0;
+
+        totalCounter.textContent = slides.length;
+
+        function showSlide(index) {
+            if (index < 0) index = 0;
+            if (index >= slides.length) index = slides.length - 1;
+            
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === index);
+            });
+            
+            currentSlide = index;
+            currentCounter.textContent = index + 1;
+            
+            // Update chapter highlighting
+            const currentChapter = slides[index].dataset.chapter;
+            chapterItems.forEach(item => {
+                item.classList.toggle('active', item.dataset.chapter === currentChapter);
+            });
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                showSlide(currentSlide + 1);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                showSlide(currentSlide - 1);
+            }
+        });
+
+        // Chapter click navigation
+        chapterItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const chapter = item.dataset.chapter;
+                const targetSlide = Array.from(slides).findIndex(
+                    slide => slide.dataset.chapter === chapter
+                );
+                if (targetSlide !== -1) {
+                    showSlide(targetSlide);
+                }
+            });
+        });
+
+        // Touch/swipe support for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            if (touchStartX - touchEndX > 50) {
+                showSlide(currentSlide + 1);
+            } else if (touchEndX - touchStartX > 50) {
+                showSlide(currentSlide - 1);
+            }
+        });
+    </script>
+</body>
+</html>
